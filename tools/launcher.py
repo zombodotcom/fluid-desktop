@@ -54,12 +54,14 @@ LAYOUT = os.path.join(os.environ["LOCALAPPDATA"], "Lively Wallpaper", "Wallpaper
 
 
 def fluid_desktop_active():
-    """True if Lively is currently showing this wallpaper on any screen."""
+    """True if Lively shows this wallpaper on the MAIN screen. Windows can only hide desktop icons on all
+    screens at once, so on a side screen we leave the normal icons alone (the fluid there gets its own copy)."""
     try:
         with open(LAYOUT, encoding="utf-8-sig") as f:
             layout = json.load(f)
         here = os.path.basename(os.path.normpath(WALLPAPER_DIR)).lower()
         return any(os.path.basename(os.path.normpath(e.get("LivelyInfoPath") or "")).lower() in (here, "fluid-desktop")
+                   and (e.get("LivelyScreen") or {}).get("IsPrimary", True)
                    for e in layout)
     except Exception:  # noqa: BLE001
         return None
