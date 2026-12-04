@@ -52,7 +52,7 @@
 
   // ------------------------------------------------------------------ content
   const desk = () => (window.FLUID_DESKTOP && window.FLUID_DESKTOP.icons) || [];
-  const DESK_BASE = "../fluid-desktop/";
+  const DESK_BASE = "http://127.0.0.1:47823/"; // served by the Fluid Desktop helper
   let track = null;
   const ADS = [
     ["RECYCLE BIN", "We take anything. No questions asked.", "#7fd6ff"],
@@ -183,6 +183,8 @@
   let lastT = null;
   function update() {
     requestAnimationFrame(update);
+    // The Hill's init() (run when Lively applies the saved background colour) empties the scene: re-attach.
+    if (group.parent !== scene) scene.add(group);
     group.visible = opts.enabled;
     if (!opts.enabled || typeof plane === "undefined") return;
     const t = plane.uniforms.time.value;

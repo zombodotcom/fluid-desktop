@@ -127,6 +127,18 @@ class Handler(BaseHTTPRequestHandler):
                 self.end_headers()
                 self.wfile.write(data)
                 return
+        elif u.path == "/icons.js":
+            # desktop icon list for wallpapers that live in other folders (e.g. The Hill + Billboards)
+            p = os.path.join(WALLPAPER_DIR, "icons.js")
+            if os.path.isfile(p):
+                with open(p, "rb") as f:
+                    data = f.read()
+                self.send_response(200)
+                self._cors()
+                self.send_header("Content-Type", "text/javascript; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(data)
+                return
         elif u.path == "/launch":
             try:
                 with open(MAP, encoding="utf-8-sig") as f:
