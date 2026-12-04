@@ -4,7 +4,9 @@ param(
     [switch]$KeepDesktopIcons,   # don't hide the normal Windows icons
     [int]$Monitor = 1,           # Lively screen number
     [ValidateSet('fluid', 'hill')]
-    [string]$Wallpaper = 'fluid' # which one to start with (both get installed)
+    [string]$Wallpaper = 'fluid', # which one to start with (both get installed)
+    [switch]$OfflineLibrary,      # also install Kiwix (offline Wikipedia & more) without asking
+    [switch]$NoQuestions          # never prompt
 )
 $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot
@@ -53,5 +55,25 @@ if (-not (Test-Path $hill)) { New-Item -ItemType Junction -Path $hill -Target (J
 # 5. The launcher helper hides the normal desktop icons only while Fluid Desktop is showing
 #    (they live in the fluid then) and brings them back on any other wallpaper.
 if ($KeepDesktopIcons) { Write-Host "Note: icons auto-hide only while Fluid Desktop is on screen." }
+
+# 6. Optional: an offline library (Kiwix: Wikipedia, Wiktionary, Stack Exchange, books... no internet needed)
+$wantLib = $OfflineLibrary
+if (-not $wantLib -and -not $NoQuestions) {
+    Write-Host ""
+    Write-Host "Want an OFFLINE LIBRARY too? (Kiwix: all of Wikipedia, how-tos, books, works with no internet)" -ForegroundColor Cyan
+    $wantLib = (Read-Host "Install Kiwix? [y/N]") -match '^(y|yes)$'
+}
+if ($wantLib) {
+    winget install --id 9P8SLZ4J979J --source msstore --accept-package-agreements --accept-source-agreements
+    Write-Host @"
+Kiwix installed. Open it, go to its library and download packs. Good picks (sizes shown in the app):
+  - Wikipedia (English) top articles, with pictures  : the best first download
+  - Wikipedia mini (every article's intro)           : ~13 GB
+  - Wikipedia no-pictures (every article, full text) : ~50 GB
+  - Wikipedia everything (with pictures)             : ~110 GB
+  - Wiktionary, Wikivoyage, WikiHow, iFixit repair guides, Project Gutenberg books,
+    Stack Exchange (superuser, askubuntu...), Khan Academy, TED talks, WikiMed medical
+"@ -ForegroundColor Gray
+}
 
 Write-Host "Installed Fluid Desktop + The Hill + Billboards. Switch between them in Lively. Triple-click empty space on Fluid Desktop for pool!" -ForegroundColor Green

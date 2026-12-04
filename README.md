@@ -55,6 +55,9 @@ Turn them off in Customise for the clean hill:
    starts the small helper, and adds **both** wallpapers to Lively's list.
    Add `-Wallpaper hill` to start with the hill, or `-Monitor 2` for another screen.
 
+   It also asks if you want an **offline library** ([Kiwix](https://kiwix.org): Wikipedia, how-tos,
+   books and more that work with no internet). Skip the question with `-NoQuestions`, or say yes up front with `-OfflineLibrary`.
+
 Switch wallpapers in Lively. Right-click the wallpaper → **Customise** to tweak (icon flow strength,
 icon size, labels, pool mode, billboard count, and all the usual settings).
 
