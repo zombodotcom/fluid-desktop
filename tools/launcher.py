@@ -43,9 +43,52 @@ def desktop_signature():
     return tuple(sig)
 
 
+LAYOUT = os.path.join(os.environ["LOCALAPPDATA"], "Lively Wallpaper", "WallpaperLayout.json")
+
+
+def fluid_desktop_active():
+    """True if Lively is currently showing this wallpaper on any screen."""
+    try:
+        with open(LAYOUT, encoding="utf-8-sig") as f:
+            layout = json.load(f)
+        here = os.path.basename(os.path.normpath(WALLPAPER_DIR)).lower()
+        return any(os.path.basename(os.path.normpath(e.get("LivelyInfoPath") or "")).lower() in (here, "fluid-desktop")
+                   for e in layout)
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def desktop_icons(show):
+    """Show/hide the normal Windows desktop icons (same as right-click > View > Show desktop icons)."""
+    import ctypes
+    u = ctypes.windll.user32
+    u.FindWindowW.restype = u.FindWindowExW.restype = ctypes.c_void_p
+    u.FindWindowExW.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_wchar_p]
+    u.SendMessageW.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_void_p, ctypes.c_void_p]
+    u.IsWindowVisible.argtypes = [ctypes.c_void_p]
+    view = u.FindWindowExW(u.FindWindowW("Progman", None), None, "SHELLDLL_DefView", None)
+    w = None
+    while not view:
+        w = u.FindWindowExW(None, w, "WorkerW", None)
+        if not w:
+            return
+        view = u.FindWindowExW(w, None, "SHELLDLL_DefView", None)
+    visible = bool(u.IsWindowVisible(u.FindWindowExW(view, None, "SysListView32", None)))
+    if visible != show:
+        u.SendMessageW(view, 0x111, 0x7402, None)
+        log(("showing" if show else "hiding") + " desktop icons")
+
+
 def watch():
     last = desktop_signature()
+    was_active = None
     while True:
+        # Hide normal icons only while Fluid Desktop is on screen; act on changes only,
+        # so manual toggling in between is respected.
+        active = fluid_desktop_active()
+        if active is not None and active != was_active:
+            desktop_icons(show=not active)
+            was_active = active
         time.sleep(5)
         cur = desktop_signature()
         if cur != last:
