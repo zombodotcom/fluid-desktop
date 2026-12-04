@@ -1236,7 +1236,8 @@ function updateKeywords() {
 
 updateKeywords();
 initFramebuffers();
-multipleSplats(parseInt(Math.random() * 20) + 5);
+// Fluid Desktop: start with a few soft swirls instead of a 5-25 splat blast (that flashed the screen white on every load)
+multipleSplats(3);
 
 let lastUpdateTime = Date.now();
 let colorUpdateTimer = 0.0;
