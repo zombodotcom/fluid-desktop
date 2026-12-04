@@ -1,20 +1,46 @@
-# Fluid Desktop
+<div align="center">
 
-Two live wallpapers for [Lively Wallpaper](https://github.com/rocksdanister/lively) on Windows 10/11.
+# 🌊 Fluid Desktop
 
-### 🌊 Fluid Desktop
-Your **desktop icons live inside a WebGL fluid**:
-- swirls, mouse movement and music push the icons around like debris in a current
-- moving icons stir the fluid with a trail in their own colour
-- grab and throw icons: they bump into each other and drift back home
-- double-click an icon to open it; click empty space to splash
-- **🎱 Desktop Pool**: triple-click empty space and your icons become pool balls. Drag anywhere to aim,
-  release to shoot, sink them in the corner and middle pockets. ✕ at the top to go back.
+**Your desktop icons, living inside a liquid.** Live wallpapers for Windows 10/11.
 
-### ⛰ The Hill + Billboards
-The shader-generated hill, now with **roadside billboards** that ride along the terrain:
-your desktop items (double-click a billboard to open it), what's playing on Spotify, and silly ads.
-Turn billboards off in Customise for the clean hill.
+[**⬇ Download v1.1**](https://github.com/zombodotcom/fluid-desktop/releases/latest) · [🎬 Full demo video](https://github.com/zombodotcom/fluid-desktop/releases/download/v1.1/fluid-desktop-demo.mp4)
+
+<img src="docs/fluid-desktop.gif" width="100%" alt="Desktop icons drifting in a glowing fluid">
+
+</div>
+
+---
+
+## 🌊 Fluid Desktop
+<img src="docs/fluids-swirl.gif" width="48%" align="right" alt="Fluid swirling across the desktop">
+
+- Swirls, mouse movement and music **push your icons around** like debris in a current.
+- Moving icons stir the fluid with a **trail in their own colour**.
+- **Grab and throw** icons: they bump into each other and drift back home.
+- **Double-click** an icon to open it. Click empty space to splash.
+
+<br clear="right">
+
+## 🎱 Desktop Pool
+<img src="docs/pool.gif" width="100%" alt="Icons racked as pool balls and broken with the cue ball">
+
+Triple-click empty space and **your icons rack up as pool balls**. Drag anywhere to pull back the cue,
+release to shoot, sink them in the six pockets. The fluid ripples with every hit. ✕ at the top to go back.
+
+<p>
+<img src="docs/pool-aim.png" width="49%" alt="Aiming the cue">
+<img src="docs/pool-break.png" width="49%" alt="After the break">
+</p>
+
+## ⛰ The Hill + Billboards
+<img src="docs/hill-billboards.gif" width="100%" alt="Billboards riding along the shader-generated hill">
+
+The shader-generated hill with **roadside billboards** riding along the terrain: your desktop items
+(double-click one to open it), what's playing on Spotify, and silly ads.
+Turn them off in Customise for the clean hill:
+
+<img src="docs/the-hill.gif" width="100%" alt="The plain hill with clock">
 
 ## Install
 
