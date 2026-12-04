@@ -5,7 +5,7 @@ item by id; it only opens items listed in launch-map.json (written by
 Export-DesktopIcons.ps1) and only when the request carries the matching token.
 It also re-exports icons whenever the desktop folders change.
 """
-import json, os, re, subprocess, sys, threading, time
+import json, os, re, shutil, subprocess, sys, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
@@ -31,6 +31,13 @@ def export_icons():
     r = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script,
                         "-OutDir", WALLPAPER_DIR], capture_output=True, text=True, creationflags=NO_WINDOW)
     log("export: " + (r.stdout.strip() or r.stderr.strip()[:300]))
+    # The Hill + Billboards loads the icon list from its own folder (copied, never served over HTTP)
+    hill = os.path.join(WALLPAPER_DIR, "hill-billboards")
+    if os.path.isdir(hill):
+        try:
+            shutil.copyfile(os.path.join(WALLPAPER_DIR, "icons.js"), os.path.join(hill, "icons.js"))
+        except OSError as e:
+            log("copy icons.js to hill: " + repr(e))
 
 
 def desktop_signature():
@@ -124,18 +131,6 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_response(200)
                 self._cors()
                 self.send_header("Content-Type", "image/png")
-                self.end_headers()
-                self.wfile.write(data)
-                return
-        elif u.path == "/icons.js":
-            # desktop icon list for wallpapers that live in other folders (e.g. The Hill + Billboards)
-            p = os.path.join(WALLPAPER_DIR, "icons.js")
-            if os.path.isfile(p):
-                with open(p, "rb") as f:
-                    data = f.read()
-                self.send_response(200)
-                self._cors()
-                self.send_header("Content-Type", "text/javascript; charset=utf-8")
                 self.end_headers()
                 self.wfile.write(data)
                 return

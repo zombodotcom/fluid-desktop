@@ -52,7 +52,7 @@
 
   // ------------------------------------------------------------------ content
   const desk = () => (window.FLUID_DESKTOP && window.FLUID_DESKTOP.icons) || [];
-  const DESK_BASE = "http://127.0.0.1:47823/"; // served by the Fluid Desktop helper
+  const DESK_BASE = ""; // icons.js is copied into this folder by the helper
   let track = null;
   const ADS = [
     ["RECYCLE BIN", "We take anything. No questions asked.", "#7fd6ff"],
