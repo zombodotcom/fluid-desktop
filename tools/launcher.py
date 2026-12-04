@@ -5,7 +5,7 @@ item by id; it only opens items listed in launch-map.json (written by
 Export-DesktopIcons.ps1) and only when the request carries the matching token.
 It also re-exports icons whenever the desktop folders change.
 """
-import json, os, subprocess, sys, threading, time
+import json, os, re, subprocess, sys, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
@@ -115,6 +115,18 @@ class Handler(BaseHTTPRequestHandler):
         code, body = 404, "not found"
         if u.path == "/ping":
             code, body = 200, "ok"
+        elif re.fullmatch(r"/icon/[0-9a-f]{12}\.png", u.path):
+            # icon images with CORS headers so WebGL wallpapers can use them as textures
+            p = os.path.join(WALLPAPER_DIR, "icons", u.path.rsplit("/", 1)[1])
+            if os.path.isfile(p):
+                with open(p, "rb") as f:
+                    data = f.read()
+                self.send_response(200)
+                self._cors()
+                self.send_header("Content-Type", "image/png")
+                self.end_headers()
+                self.wfile.write(data)
+                return
         elif u.path == "/launch":
             try:
                 with open(MAP, encoding="utf-8-sig") as f:
