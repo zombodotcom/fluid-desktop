@@ -1,0 +1,109 @@
+"""Fluid Desktop launcher helper.
+
+Tiny HTTP server bound to 127.0.0.1 only. The wallpaper asks it to open a desktop
+item by id; it only opens items listed in launch-map.json (written by
+Export-DesktopIcons.ps1) and only when the request carries the matching token.
+It also re-exports icons whenever the desktop folders change.
+"""
+import json, os, subprocess, sys, threading, time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlparse, parse_qs
+
+PORT = 47823
+HERE = os.path.dirname(os.path.abspath(__file__))
+WALLPAPER_DIR = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(HERE)
+STATE = os.path.join(os.environ["LOCALAPPDATA"], "FluidDesktop")
+MAP = os.path.join(STATE, "launch-map.json")
+LOG = os.path.join(STATE, "launcher.log")
+DESKTOPS = [os.path.join(os.environ["USERPROFILE"], "Desktop"),
+            os.path.join(os.environ.get("PUBLIC", r"C:\Users\Public"), "Desktop")]
+NO_WINDOW = 0x08000000
+
+
+def log(msg):
+    os.makedirs(STATE, exist_ok=True)
+    with open(LOG, "a", encoding="utf-8") as f:
+        f.write(time.strftime("%Y-%m-%d %H:%M:%S ") + msg + "\n")
+
+
+def export_icons():
+    script = os.path.join(HERE, "Export-DesktopIcons.ps1")
+    r = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script,
+                        "-OutDir", WALLPAPER_DIR], capture_output=True, text=True, creationflags=NO_WINDOW)
+    log("export: " + (r.stdout.strip() or r.stderr.strip()[:300]))
+
+
+def desktop_signature():
+    sig = []
+    for d in DESKTOPS:
+        try:
+            sig += sorted(os.listdir(d))
+        except OSError:
+            pass
+    return tuple(sig)
+
+
+def watch():
+    last = desktop_signature()
+    while True:
+        time.sleep(5)
+        cur = desktop_signature()
+        if cur != last:
+            last = cur
+            time.sleep(1)  # let file copies finish
+            export_icons()
+
+
+class Handler(BaseHTTPRequestHandler):
+    def _cors(self):
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Private-Network", "true")
+        self.send_header("Access-Control-Allow-Methods", "GET, OPTIONS")
+        self.send_header("Cache-Control", "no-store")
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self._cors()
+        self.end_headers()
+
+    def do_GET(self):
+        u = urlparse(self.path)
+        q = parse_qs(u.query)
+        code, body = 404, "not found"
+        if u.path == "/ping":
+            code, body = 200, "ok"
+        elif u.path == "/launch":
+            try:
+                with open(MAP, encoding="utf-8-sig") as f:
+                    m = json.load(f)
+                if q.get("t", [""])[0] != m["token"]:
+                    code, body = 403, "bad token"
+                else:
+                    target = m["items"].get(q.get("id", [""])[0])
+                    if not target:
+                        code, body = 404, "unknown item"
+                    else:
+                        if target.startswith("shell:"):
+                            subprocess.Popen(["explorer.exe", target])
+                        else:
+                            os.startfile(target)
+                        log("launch " + target)
+                        code, body = 200, "launched"
+            except Exception as e:  # noqa: BLE001
+                log("error " + repr(e))
+                code, body = 500, "error"
+        self.send_response(code)
+        self._cors()
+        self.send_header("Content-Type", "text/plain")
+        self.end_headers()
+        self.wfile.write(body.encode())
+
+    def log_message(self, *a):
+        pass
+
+
+if __name__ == "__main__":
+    export_icons()
+    threading.Thread(target=watch, daemon=True).start()
+    log(f"listening on 127.0.0.1:{PORT}, wallpaper dir {WALLPAPER_DIR}")
+    ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
