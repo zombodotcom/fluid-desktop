@@ -81,7 +81,13 @@
   document.querySelector("canvas").addEventListener("mousedown", ev => {
     if (ev.button !== 0) return;
     const now = performance.now(); clicks = clicks.filter(t => now - t < 650); clicks.push(now);
-    if (clicks.length >= 3) { clicks = []; set(!on); }
+    if (clicks.length >= 3) {
+      clicks = [];
+      if (on) set(false);
+      else if (window.FlowBlocks && window.FlowBlocks.on) window.FlowBlocks.set(false);
+      else if (window.FlowGames) window.FlowGames.choose();
+      else set(true);
+    }
   });
   hud.addEventListener("click", ev => {
     const b = ev.target.closest("button"); if (!b) return;
