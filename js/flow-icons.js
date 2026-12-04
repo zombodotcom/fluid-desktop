@@ -127,6 +127,7 @@
       const now = performance.now();
       if (s.lastDown && now - s.lastDown < DOUBLE_MS) { s.lastDown = 0; launch(s); return; }
       s.lastDown = now;
+      if (settings.pool) return;
       dragging = { s, ox: ev.clientX - s.x, oy: ev.clientY - s.y, lx: ev.clientX, ly: ev.clientY, lt: now, moved: 0 };
       s.grabbed = true;
       fluidSplat(s.x + 48, s.y + 32, 0, -40, s.rgb, 0.25);
@@ -156,7 +157,7 @@
   });
   // Clicking empty fluid makes a splash
   document.querySelector("canvas").addEventListener("mousedown", ev => {
-    if (ev.button !== 0) return;
+    if (ev.button !== 0 || settings.pool) return;
     const c = window.generateColor ? window.generateColor() : { r: .15, g: .1, b: .2 };
     burst(ev.clientX, ev.clientY, [c.r * 1700, c.g * 1700, c.b * 1700], 10, 420, 0.8);
   });
@@ -189,7 +190,7 @@
     for (const s of arr) {
       if (!s.home) continue;
       const cx = s.x + 48, cy = s.y + 32;
-      if (!s.grabbed) {
+      if (!s.grabbed && !settings.pool) {
         let ax = 0, ay = 0;
         if (settings.enabled) {
           for (const c of currents) {
@@ -225,10 +226,12 @@
         if (s.y > maxY) { s.y = maxY; s.vy = -Math.abs(s.vy) * 0.6; }
       }
       // spin follows motion, settles upright
-      s.vr += (s.vx * 0.004 - s.rot * 4) * dt * 6;
-      s.vr *= Math.exp(-5 * dt);
-      s.rot += s.vr * dt * 10;
-      s.rot = Math.max(-35, Math.min(35, s.rot));
+      if (!settings.pool) {
+        s.vr += (s.vx * 0.004 - s.rot * 4) * dt * 6;
+        s.vr *= Math.exp(-5 * dt);
+        s.rot += s.vr * dt * 10;
+        s.rot = Math.max(-35, Math.min(35, s.rot));
+      }
 
       // wake: fast icons stir the fluid in their own colour
       const sp = Math.hypot(s.vx, s.vy);
@@ -237,7 +240,7 @@
         s.wakeT = 0.045;
         fluidSplat(cx, cy, s.vx * 0.35, s.vy * 0.35, s.rgb, Math.min(0.6, sp / 2500));
       }
-      const scale = s.grabbed ? 1.15 : 1;
+      const scale = (s.grabbed ? 1.15 : 1) * (s.poolScale ?? 1);
       s.el.style.transform = `translate3d(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px, 0) rotate(${s.rot.toFixed(2)}deg) scale(${scale})`;
     }
     requestAnimationFrame(tick);
@@ -266,11 +269,13 @@
       case "iconFlow": settings.flow = val / 50; return;
       case "iconSize": settings.size = val; document.documentElement.style.setProperty("--sz", val + "px"); return;
       case "iconLabels": document.body.classList.toggle("no-labels", !val); return;
+      case "poolMode": if (window.FlowPool) window.FlowPool.set(val); return;
     }
     if (prevListener) prevListener(name, val);
   };
 
   document.documentElement.style.setProperty("--sz", settings.size + "px");
+  window.FlowDesktop = { icons, settings, burst, fluidSplat, showToast, layer };
   build();
   requestAnimationFrame(tick);
 })();

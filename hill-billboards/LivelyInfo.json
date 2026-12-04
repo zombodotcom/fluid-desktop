@@ -1,0 +1,14 @@
+{
+  "AppVersion": "0.9.6.0",
+  "Title": "The Hill + Billboards",
+  "Thumbnail": "lively_t.jpg",
+  "Preview": "lively_p.gif",
+  "Desc": "Shader generated hill with roadside billboards: your desktop items (double-click to open), now playing, and silly ads.",
+  "Author": "Yoichi Kobayashi",
+  "License": null,
+  "Contact": "https://codepen.io/ykob/pen/aBrjaR",
+  "Type": 1,
+  "FileName": "index.html",
+  "Arguments": "--system-nowplaying",
+  "IsAbsolutePath": false
+}
